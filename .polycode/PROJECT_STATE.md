@@ -8,7 +8,7 @@
 - Static audit: 33 Java files; 99 unique modules; 675 locale keys; 1 mixin config; 0 TODO/FIXME; 0 direct console-output warnings.
 - Confirmed cleanup: BaroxConfig migration/recovery diagnostics now use SLF4J rather than direct System.out/System.err output.
 - Build: Java 21 / Gradle 8.12; Minecraft 1.21.4 / Fabric.
-- JAR: BAROX-VS-v112.jar; 594,498 bytes (from final workflow artifact).
+- JAR: BAROX-VS-v112.jar; 594,501 bytes (from final workflow artifact).
 - SHA-256: c42a6c4741c4fd7962dbe8d80cd5a707f0fcda60ab3d043f65950c3fd331e743.
 - ZIP/JAR integrity passed; fabric.mod.json reports mod id baroxvs, version 1.12.0, Minecraft 1.21.4, Java >=21.
 - Bytecode inspection confirms config migration and recovery messages call SLF4J Logger.info / Logger.warn.
