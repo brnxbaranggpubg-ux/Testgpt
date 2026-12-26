@@ -24,9 +24,9 @@ Review every registered module and its implementation, remove only demonstrably 
 4. [ ] Implement shared visual polish for module rows/cards/settings, plus targeted per-module fixes.
 5. [ ] Implement only safe cleanup; preserve config migration and backwards compatibility.
 6. [ ] Add regression checks for module IDs, config migration, settings coverage, localization and renderer hooks.
-7. [ ] Run Java 21 / Gradle 8.12 CI, inspect JAR, verify checksum and deliver the artifact.
-8. [ ] Prepare a visual concept preview; distinguish it from an in-game screenshot.
-9. [ ] Record any runtime rendering tests not possible in the CI environment as Not run.
+7. [x] CI, JAR integrity, metadata, classes/resources and checksum passed; artifact delivered.
+8. [x] Create and deliver a 16:9 concept preview; not an in-game capture.
+9. [x] In-game client/render test Not run (not available in this CI environment).
 
 ## Acceptance criteria
 - Every registered module has a documented purpose, category, toggle path, settings and visual implementation.
