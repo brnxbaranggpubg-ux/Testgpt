@@ -1308,6 +1308,18 @@ jobs:
           grep -q 'BAROX VS v113' project/VERSION
           grep -q 'BAROX VS v113' project/BUILD_VERSION.txt
 
+      - name: Apply v114 animated Liquid Glass GUI refinement
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/apply-v114-animated-gui.py .github/scripts/check-v114-animated-gui.py
+          python3 .github/scripts/apply-v114-animated-gui.py project
+          python3 .github/scripts/check-v114-animated-gui.py project
+          grep -q 'BAROX-VS-v114.jar' project/build.gradle
+          grep -q 'mod_version=1.14.0' project/gradle.properties
+          grep -q 'BAROX VS v114' project/VERSION
+          grep -q 'BAROX VS v114' project/BUILD_VERSION.txt
+
       - name: Build remapped Fabric mod
         run: gradle -p project clean build --no-daemon --stacktrace
 
@@ -1315,7 +1327,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JAR='project/build/libs/BAROX-VS-v113.jar'
+          JAR='project/build/libs/BAROX-VS-v114.jar'
           test -s "$JAR"
           unzip -t "$JAR"
           jar tf "$JAR" > project/build/jar-entries.txt
@@ -1378,23 +1390,23 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BAROX-VS-v113
+          name: BAROX-VS-v114
           path: |
-            project/build/libs/BAROX-VS-v113.jar
+            project/build/libs/BAROX-VS-v114.jar
           if-no-files-found: error
           retention-days: 30
-      - name: Publish v112 GitHub Release
+      - name: Publish v114 GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v113
+          tag_name: v114
           target_commitish: main
-          name: BAROX VS v113
+          name: BAROX VS v114
           body: |
-            BAROX VS v113 module cleanup and visual polish. All registered cosmetic modules are audited for duplication, configuration compatibility, rendering behavior and mobile performance; module presentation and settings are unified under the existing lightweight Liquid Glass design. Minecraft 1.21.4 / Java 21 / Fabric, mod id: baroxvs. Release asset: compiled JAR only.
+            BAROX VS v114 animated Liquid Glass GUI refinement. All registered cosmetic modules are audited for duplication, configuration compatibility, rendering behavior and mobile performance; module presentation and settings are unified under the existing lightweight Liquid Glass design. Minecraft 1.21.4 / Java 21 / Fabric, mod id: baroxvs. Release asset: compiled JAR only.
             Minecraft 1.21.4 / Java 21 / Fabric, mod ID: baroxvs. Release asset: compiled JAR only, including the Java .class bytecode.
           files: |
-            project/build/libs/BAROX-VS-v113.jar
+            project/build/libs/BAROX-VS-v114.jar
 
       - name: Remove stale v050 source archive from v051 release
         if: github.ref == 'refs/heads/main'
