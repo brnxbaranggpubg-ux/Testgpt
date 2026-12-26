@@ -1,40 +1,43 @@
-# BAROX VS v112 — Full Code Audit & Reliability Pass
+# BAROX VS v113 — Module Cleanup & Visual Polish
 
 ## Goal
-Audit the complete reconstructed Minecraft Fabric 1.21.4 client source, repair confirmed defects without removing working cosmetic features, improve Liquid Glass GUI consistency, and produce a verified v112 JAR.
+Review every registered module and its implementation, remove only demonstrably redundant or broken entries, and polish the remaining module presentation and settings while preserving Minecraft 1.21.4 / Fabric / Java 21 compatibility and mobile performance.
 
-## Acceptance criteria
-- [x] Inspect repository, latest commit, release, and build workflow.
-- [ ] Reconstruct v111 source through the canonical GitHub Actions pipeline.
-- [ ] Validate Java package paths, module ID uniqueness, localization parity, Fabric metadata, mixin references, and required GUI/render classes.
-- [x] Repair the confirmed config console-logging issue by routing migration/recovery diagnostics through SLF4J; add regression assertions.
-- [x] Pass static checks and existing regression suite.
-- [x] Build with Java 21 / Gradle 8.12 and verify remapped JAR, metadata, classes/resources, and SHA-256.
-- [x] Mark matching Fabric client smoke test Not run (no matching game runtime/graphics environment in this session).
-- [ ] Publish v112 release only after the user chooses to merge the draft PR; branch build artifact is ready.
+## Current baseline
+- Base branch: v112-full-code-audit (draft PR #104).
+- Baseline CI: run 52005717844 passed; 33 Java files, 99 unique module IDs, 675 locale keys.
+- Canonical Java sources are reconstructed by .github/workflows/build.yml; source files are not checked in as ordinary Java files.
+- v112 has not been merged into main. v113 is based on the verified v112 branch so no prior work is discarded.
+- Existing Liquid Glass GUI is the visual baseline.
 
-## Project findings
-- Base main commit: 7fe4bfc3622625bd5fe2776fab3e36a0ceb7ceaf (v111).
-- Target: Minecraft 1.21.4, Fabric, Java 21, mod id baroxvs.
-- Source is reconstructed in .github/workflows/build.yml from a v006 archive plus cumulative patches and scripts; Java sources exist inside the Actions workspace.
-- v111 CI run 45721992887 succeeded. This proves build success, not in-game rendering correctness.
-- v111 release contains BAROX-VS-v111.jar.
-
-## Architecture decision
-Keep the cumulative source reconstruction pipeline as canonical for this pass. Add a dedicated v112 audit stage after all v111 patches and before Gradle compilation. Avoid a risky wholesale rewrite without line-level evidence. Preserve mod identity, settings, cosmetics, and mobile-friendly rendering paths.
+## Architecture / safety decisions
+- Preserve working module behavior and saved config compatibility.
+- Do not delete a module merely because its name looks similar to another; trace its behavior, registration, UI settings, persistence, rendering hooks and dependencies.
+- For duplicate/unused modules, prefer a compatibility alias or hidden/deprecated entry where saved configs may refer to it; hard deletion requires evidence that it is unreachable and has no persisted state consumers.
+- Use one coherent module card/setting visual language, but retain lightweight rendering paths for mobile.
+- Do not add a costly blur dependency or shader requirement.
 
 ## Stages
-1. [x] Inspect repository, latest commit, release, and workflow.
-2. [ ] Add v112 audit/version scripts and durable checks.
-3. [ ] Run CI, collect failures, and repair confirmed issues.
-4. [x] Independently verify JAR metadata, archive integrity, required classes/resources, and SLF4J bytecode.
-5. [x] Retrieve and verify v112 JAR; runtime test limitation documented.
+1. [x] Inspect repo, current v112 draft branch, CI and canonical reconstruction workflow.
+2. [ ] Export/inspect the complete module catalog and trace each registered module to its behavior and consumers.
+3. [ ] Build a categorized inventory: keep, merge, rename, hide/deprecate, remove; justify every proposed removal.
+4. [ ] Implement shared visual polish for module rows/cards/settings, plus targeted per-module fixes.
+5. [ ] Implement only safe cleanup; preserve config migration and backwards compatibility.
+6. [ ] Add regression checks for module IDs, config migration, settings coverage, localization and renderer hooks.
+7. [ ] Run Java 21 / Gradle 8.12 CI, inspect JAR, verify checksum and deliver the artifact.
+8. [ ] Prepare a visual concept preview; distinguish it from an in-game screenshot.
+9. [ ] Record any runtime rendering tests not possible in the CI environment as Not run.
 
-## Verification gates
-Python syntax; module catalog uniqueness/count; locale JSON parse/key parity; Fabric metadata/mixin references; canonical Gradle build with Java 21/8.12; JAR integrity, metadata, required classes/resources, SHA-256; real Minecraft client launch only if runtime is available.
+## Acceptance criteria
+- Every registered module has a documented purpose, category, toggle path, settings and visual implementation.
+- No duplicate module IDs or dead registrations.
+- No feature removed without call-graph/config evidence.
+- Consistent Liquid Glass module cards and readable setting controls at desktop and mobile sizes.
+- Turkish, English and German locale keys remain in parity.
+- Build and JAR integrity checks pass.
+- In-game render validation is reported separately from static/build validation.
 
-## Risks and recovery
-Generated source can differ from assumptions, so audit reconstructed source rather than patch repository alone. Static checks can false-positive; only actionable findings with evidence will be fixed. Build failures will be traced to first actionable error and rerun. No release is published from audit branch.
-
-## Delivery
-BAROX-VS-v112.jar and GitHub release v112 only after successful CI and artifact inspection.
+## Risks
+- The source reconstruction workflow is cumulative and fragile; preserve v112 baseline and add one versioned patch/check stage.
+- Cosmetic rendering changes can affect frame time and shader compatibility; prefer existing lightweight material paths.
+- User config files may contain module IDs; migration must preserve known IDs.
