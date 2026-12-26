@@ -90,6 +90,6 @@ for label, pattern in warning_patterns.items():
                if pattern.search(line)]
     print(f"AUDIT WARNING {label}: {len(matches)} occurrence(s)")
     for path, line_no in matches[:12]:
-        print(f"  {path}:{line_no}")
+        print(f"  {path}:{line_no}: {next(line.strip() for line_no2, line in enumerate((root / path).read_text(encoding=\"utf-8\").splitlines(), 1) if line_no2 == line_no)}")
 
 print(f"STATIC AUDIT PASSED: {len(java_files)} Java files, {len(module_ids)} unique modules, {len(base_keys)} locale keys, {len(mixin_files)} mixin config(s).")
