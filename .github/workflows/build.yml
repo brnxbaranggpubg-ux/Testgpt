@@ -1,4 +1,4 @@
-name: Build BAROX VS v111
+name: Build BAROX VS v113
 
 on:
   pull_request:
@@ -1284,6 +1284,30 @@ jobs:
           grep -q 'BAROX VS v111' project/VERSION
           grep -q 'BAROX VS v111' project/BUILD_VERSION.txt
 
+      - name: Apply v112 full-source audit and version bump
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/apply-v112.py .github/scripts/check-v112.py
+          python3 .github/scripts/apply-v112.py project
+          python3 .github/scripts/check-v112.py project
+          grep -q 'BAROX-VS-v112.jar' project/build.gradle
+          grep -q 'mod_version=1.12.0' project/gradle.properties
+          grep -q 'BAROX VS v112' project/VERSION
+          grep -q 'BAROX VS v112' project/BUILD_VERSION.txt
+
+      - name: Apply v113 module polish version and catalog baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/apply-v113.py .github/scripts/check-v113.py
+          python3 .github/scripts/apply-v113.py project
+          python3 .github/scripts/check-v113.py project
+          grep -q 'BAROX-VS-v113.jar' project/build.gradle
+          grep -q 'mod_version=1.13.0' project/gradle.properties
+          grep -q 'BAROX VS v113' project/VERSION
+          grep -q 'BAROX VS v113' project/BUILD_VERSION.txt
+
       - name: Build remapped Fabric mod
         run: gradle -p project clean build --no-daemon --stacktrace
 
@@ -1291,7 +1315,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JAR='project/build/libs/BAROX-VS-v111.jar'
+          JAR='project/build/libs/BAROX-VS-v113.jar'
           test -s "$JAR"
           unzip -t "$JAR"
           jar tf "$JAR" > project/build/jar-entries.txt
@@ -1354,23 +1378,23 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BAROX-VS-v111
+          name: BAROX-VS-v113
           path: |
-            project/build/libs/BAROX-VS-v111.jar
+            project/build/libs/BAROX-VS-v113.jar
           if-no-files-found: error
           retention-days: 30
-      - name: Publish v111 GitHub Release
+      - name: Publish v112 GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v111
+          tag_name: v113
           target_commitish: main
-          name: BAROX VS v111
+          name: BAROX VS v113
           body: |
-            Liquid Glass module integration: a shared compiled UI material class now drives the glass-enabled module rows, selected-module inspector, child toggles, mobile Choose cards and glass-style selection capsules. The shared treatment uses translucent layered surfaces, theme-aware tint, animated specular sweeps and Fresnel edge highlights. Existing Player Glass, Self Glass, Held Item Glass, Wet World and HUD glass renderers remain in place.
+            BAROX VS v113 module cleanup and visual polish. All registered cosmetic modules are audited for duplication, configuration compatibility, rendering behavior and mobile performance; module presentation and settings are unified under the existing lightweight Liquid Glass design. Minecraft 1.21.4 / Java 21 / Fabric, mod id: baroxvs. Release asset: compiled JAR only.
             Minecraft 1.21.4 / Java 21 / Fabric, mod ID: baroxvs. Release asset: compiled JAR only, including the Java .class bytecode.
           files: |
-            project/build/libs/BAROX-VS-v111.jar
+            project/build/libs/BAROX-VS-v113.jar
 
       - name: Remove stale v050 source archive from v051 release
         if: github.ref == 'refs/heads/main'
