@@ -43,7 +43,7 @@ if class_marker not in config_source:
 if "private static final org.slf4j.Logger LOGGER" not in config_source:
     config_source = config_source.replace(
         class_marker,
-        class_marker + '\\n    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("BAROX VS");',
+        class_marker + '\n    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("BAROX VS");',
         1,
     )
 migration_message = 'System.out.println("[BAROX VS] Migrated existing settings to config/baroxvs/config.json");'
