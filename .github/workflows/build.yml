@@ -1,4 +1,4 @@
-name: Build BAROX VS v112
+name: Build BAROX VS v113
 
 on:
   pull_request:
@@ -1296,6 +1296,45 @@ jobs:
           grep -q 'BAROX VS v112' project/VERSION
           grep -q 'BAROX VS v112' project/BUILD_VERSION.txt
 
+      - name: Apply v113 module polish version and catalog baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/apply-v113.py .github/scripts/check-v113.py
+          python3 .github/scripts/apply-v113.py project
+          python3 .github/scripts/check-v113.py project
+          grep -q 'BAROX-VS-v113.jar' project/build.gradle
+          grep -q 'mod_version=1.13.0' project/gradle.properties
+          grep -q 'BAROX VS v113' project/VERSION
+          grep -q 'BAROX VS v113' project/BUILD_VERSION.txt
+
+      - name: Export temporary module implementation audit snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          root = Path("project/src/main/java/com/baroxvs/client")
+          assert root.is_dir()
+          files = sorted(root.rglob("*.java"))
+          assert files, "No reconstructed client Java source files"
+          output = Path("project/build/module-audit-source.zip")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+              for path in files:
+                  archive.write(path, path.relative_to(root.parent.parent.parent))
+          print(f"MODULE SOURCE SNAPSHOT: {len(files)} Java files, {output.stat().st_size} bytes")
+          PY
+
+      - name: Upload temporary module audit snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: BAROX-VS-v113-module-audit
+          path: project/build/module-audit-source.zip
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Build remapped Fabric mod
         run: gradle -p project clean build --no-daemon --stacktrace
 
@@ -1303,7 +1342,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JAR='project/build/libs/BAROX-VS-v112.jar'
+          JAR='project/build/libs/BAROX-VS-v113.jar'
           test -s "$JAR"
           unzip -t "$JAR"
           jar tf "$JAR" > project/build/jar-entries.txt
@@ -1366,23 +1405,23 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BAROX-VS-v112
+          name: BAROX-VS-v113
           path: |
-            project/build/libs/BAROX-VS-v112.jar
+            project/build/libs/BAROX-VS-v113.jar
           if-no-files-found: error
           retention-days: 30
       - name: Publish v112 GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v112
+          tag_name: v113
           target_commitish: main
-          name: BAROX VS v112
+          name: BAROX VS v113
           body: |
-            Full v112 source audit and reliability pass. The build validates the reconstructed Java tree, unique module IDs, localization parity, Fabric metadata, mixin source references, and core GUI/render classes before compilation. Existing cosmetic modules and Liquid Glass systems are preserved. Minecraft 1.21.4 / Java 21 / Fabric, mod id: baroxvs. Release asset: compiled JAR only.
+            BAROX VS v113 module cleanup and visual polish. All registered cosmetic modules are audited for duplication, configuration compatibility, rendering behavior and mobile performance; module presentation and settings are unified under the existing lightweight Liquid Glass design. Minecraft 1.21.4 / Java 21 / Fabric, mod id: baroxvs. Release asset: compiled JAR only.
             Minecraft 1.21.4 / Java 21 / Fabric, mod ID: baroxvs. Release asset: compiled JAR only, including the Java .class bytecode.
           files: |
-            project/build/libs/BAROX-VS-v112.jar
+            project/build/libs/BAROX-VS-v113.jar
 
       - name: Remove stale v050 source archive from v051 release
         if: github.ref == 'refs/heads/main'
