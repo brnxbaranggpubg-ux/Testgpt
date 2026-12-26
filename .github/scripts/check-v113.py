@@ -39,4 +39,23 @@ assert "LiquidGlassModuleUi.drawSurface(context, x, barY, w, 7, 4" in settings
 
 print(f"MODULE AUDIT PASSED: {len(ids)} registered IDs; all names/descriptions populated.")
 print(f"REFERENCE AUDIT PASSED: every registered ID is referenced outside ModuleCatalog ({len(java_files)} Java files).")
+
+import json
+lang_root = root / "src/main/resources/assets/baroxvs/lang"
+locales = {
+    name: json.loads((lang_root / name).read_text(encoding="utf-8"))
+    for name in ("en_us.json", "de_de.json", "tr_tr.json")
+}
+base_keys = set(locales["en_us.json"])
+for locale_name, values in locales.items():
+    if set(values) != base_keys:
+        raise SystemExit(f"Locale key parity failed for {locale_name}")
+    if any(not isinstance(value, str) or not value.strip() for value in values.values()):
+        raise SystemExit(f"Blank translation found in {locale_name}")
+assert locales["en_us.json"]["baroxvs.module.meteor_shower"] != locales["en_us.json"]["baroxvs.module.sky_meteors"]
+assert locales["tr_tr.json"]["baroxvs.module.meteor_shower"] != locales["tr_tr.json"]["baroxvs.module.sky_meteors"]
+assert locales["de_de.json"]["baroxvs.module.meteor_shower"] != locales["de_de.json"]["baroxvs.module.sky_meteors"]
+assert "Takımyıldız" in locales["tr_tr.json"]["baroxvs.module.sky_constellations"]
+print(f"LOCALIZATION AUDIT PASSED: {len(base_keys)} keys across EN/DE/TR; overlapping names clarified.")
+
 print("MODULE UI REGRESSION CHECKS PASSED: category badges, child overflow hint, Liquid Glass controls, and slider formatting.")
