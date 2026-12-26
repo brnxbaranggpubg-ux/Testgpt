@@ -11,7 +11,7 @@ assert "shineX" in helper and "shineAlpha" in helper
 assert "Thread(" not in helper and "new Timer" not in helper
 
 catalog = (src / "com/baroxvs/client/cosmetic/ModuleCatalog.java").read_text(encoding="utf-8")
-ids = re.findall(r'\\b(?:toggle|styled|cycle)\\("([a-z0-9_]+)"', catalog)
+ids = re.findall(r'\b(?:toggle|styled|cycle)\("([a-z0-9_]+)"', catalog)
 assert len(ids) == 99 and len(set(ids)) == 99, f"Module ID regression: {len(ids)} total / {len(set(ids))} unique"
 
 for name in ("ModuleClickGuiScreen.java", "ModuleSettingsScreen.java", "BaroxMenuScreen.java", "HudEditorScreen.java"):
