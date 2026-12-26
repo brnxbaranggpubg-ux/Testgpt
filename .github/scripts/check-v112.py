@@ -85,8 +85,8 @@ assert 'LOGGER.info("Migrated existing settings' in config_source
 assert "System.err.println(" not in config_source
 
 warning_patterns = {
-    "TODO/FIXME": re.compile(r"\\b(?:TODO|FIXME)\\b"),
-    "console output": re.compile(r"\\b(?:System\\.(?:out|err)\\.print|printStackTrace\\s*\\()"),
+    "TODO/FIXME": re.compile(r"\b(?:TODO|FIXME)\b"),
+    "console output": re.compile(r"\b(?:System\.(?:out|err)\.print|printStackTrace\s*\()"),
 }
 for label, pattern in warning_patterns.items():
     matches = [(str(path.relative_to(root)), line_no)
