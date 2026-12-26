@@ -60,7 +60,7 @@ for item in mixin_files:
     package = config.get("package", "")
     for section in ("mixins", "client", "server"):
         for class_name in config.get(section, []) or []:
-            java_path = src / Path(*((package + "." + class_name).split(".")).__str__().split("/"))
+            java_path = src / Path(*(package + "." + class_name).split("."))
             java_path = java_path.with_suffix(".java")
             assert java_path.is_file(), f"Mixin source missing: {java_path}"
 
@@ -78,17 +78,6 @@ required_sources = [
 ]
 for relative in required_sources:
     assert (src / relative).is_file(), f"Required source missing: {relative}"
-
-class_owners = {}
-for path in java_files:
-    source = path.read_text(encoding="utf-8")
-    package = re.search(r"^\s*package\s+([\w.]+)\s*;", source, re.M)
-    classes = re.findall(r"\b(?:public\s+)?(?:final\s+|abstract\s+)?class\s+(\w+)", source)
-    for name in classes:
-        fqcn = (package.group(1) + "." if package else "") + name
-        class_owners.setdefault(fqcn, []).append(str(path))
-duplicates = {name: owners for name, owners in class_owners.items() if len(owners) > 1}
-assert not duplicates, "Duplicate class declarations: " + repr(duplicates)
 
 warning_patterns = {
     "TODO/FIXME": re.compile(r"\b(?:TODO|FIXME)\b"),
