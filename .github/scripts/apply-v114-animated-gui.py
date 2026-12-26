@@ -54,6 +54,6 @@ if "BAROX VS v113" not in build_version.read_text(encoding="utf-8"):
     raise SystemExit("Unexpected BUILD_VERSION baseline")
 build.write_text(build_text.replace("BAROX-VS-v113.jar", "BAROX-VS-v114.jar", 1), encoding="utf-8")
 gradle.write_text(gradle_text.replace("mod_version=1.13.0", "mod_version=1.14.0", 1), encoding="utf-8")
-version.write_text("BAROX VS v114\\n", encoding="utf-8")
-build_version.write_text("BAROX VS v114\\n", encoding="utf-8")
+version.write_text("BAROX VS v114\n", encoding="utf-8")
+build_version.write_text("BAROX VS v114\n", encoding="utf-8")
 print("BAROX VS v114 animated Liquid Glass refinement applied")
