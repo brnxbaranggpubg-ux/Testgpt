@@ -131,4 +131,61 @@ replace_once(
     "unify slider tracks with Liquid Glass surfaces",
 )
 
+
+# Clarify near-duplicate sky/player effect labels and descriptions in all shipped locales.
+catalog_path = root / "src/main/java/com/baroxvs/client/cosmetic/ModuleCatalog.java"
+catalog = catalog_path.read_text(encoding="utf-8")
+catalog_replacements = [
+    ('styled("meteor_shower", "Meteor Glow", "Two broad, softly shaded glow volumes around your avatar"',
+     'styled("meteor_shower", "Meteor Aura", "Two broad, softly shaded glow volumes orbit around your avatar"'),
+    ('styled("sky_meteors", "Meteor Glow", "Two softly shaded translucent glow volumes drift across the night sky"',
+     'styled("sky_meteors", "Sky Meteors", "Slow translucent meteor glows drift across the night sky, independently from player effects"'),
+    ('styled("sky_constellations", "Celestial Haze", "Two diffuse pearl-blue glass blooms add depth to the night sky"',
+     'styled("sky_constellations", "Constellation Ribbons", "Three glowing nodes connected by faint, slowly shifting glass ribbons"'),
+]
+for old, new in catalog_replacements:
+    if catalog.count(old) != 1:
+        raise SystemExit("Expected one module catalog label/description match: " + old[:80])
+    catalog = catalog.replace(old, new, 1)
+catalog_path.write_text(catalog, encoding="utf-8")
+
+locale_updates = {
+    "en_us.json": {
+        "baroxvs.module.meteor_shower": "Meteor Aura",
+        "baroxvs.module.meteor_shower.description": "Two broad, softly shaded glow volumes orbit around your avatar.",
+        "baroxvs.module.sky_meteors": "Sky Meteors",
+        "baroxvs.module.sky_meteors.description": "Slow translucent meteor glows drift across the night sky, independently from player effects.",
+        "baroxvs.module.sky_stars.description": "Diffuse starfield blooms and three softly orbiting highlights add depth to the night sky.",
+        "baroxvs.module.sky_constellations": "Constellation Ribbons",
+        "baroxvs.module.sky_constellations.description": "Three glowing nodes connected by faint, slowly shifting glass ribbons.",
+    },
+    "de_de.json": {
+        "baroxvs.module.meteor_shower": "Meteor-Aura",
+        "baroxvs.module.meteor_shower.description": "Zwei breite, sanft schattierte Leuchtvolumen umkreisen deinen Avatar.",
+        "baroxvs.module.sky_meteors": "Himmelsmeteore",
+        "baroxvs.module.sky_meteors.description": "Langsame, durchscheinende Meteorlichter ziehen über den Nachthimmel; unabhängig von Spielereffekten.",
+        "baroxvs.module.sky_stars.description": "Diffuse Sternfeld-Lichtfelder und drei sanft kreisende Lichtpunkte verleihen dem Nachthimmel Tiefe.",
+        "baroxvs.module.sky_constellations": "Sternbild-Bänder",
+        "baroxvs.module.sky_constellations.description": "Drei leuchtende Knoten sind durch feine, langsam wandernde Glasbänder verbunden.",
+    },
+    "tr_tr.json": {
+        "baroxvs.module.meteor_shower": "Meteor Aurası",
+        "baroxvs.module.meteor_shower.description": "Avatarının çevresinde dönen iki geniş, yumuşak gölgeli ışık hacmi.",
+        "baroxvs.module.sky_meteors": "Gökyüzü Meteorları",
+        "baroxvs.module.sky_meteors.description": "Gece göğünde yavaşça kayan yarı saydam meteor ışımaları; oyuncu efektlerinden bağımsızdır.",
+        "baroxvs.module.sky_stars.description": "Dağınık yıldız alanları ve yörüngede süzülen üç ışık vurgusu gece göğüne derinlik katar.",
+        "baroxvs.module.sky_constellations": "Takımyıldız Şeritleri",
+        "baroxvs.module.sky_constellations.description": "Üç parlak düğüm, yavaşça hareket eden ince cam şeritlerle birbirine bağlanır.",
+    },
+}
+for locale_name, updates in locale_updates.items():
+    locale_path = root / "src/main/resources/assets/baroxvs/lang" / locale_name
+    import json
+    locale = json.loads(locale_path.read_text(encoding="utf-8"))
+    for key, value in updates.items():
+        if key not in locale:
+            raise SystemExit(f"Missing locale key {key} in {locale_name}")
+        locale[key] = value
+    locale_path.write_text(json.dumps(locale, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
 print("Prepared BAROX VS v113 module polish build.")
