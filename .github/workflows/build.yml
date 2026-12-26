@@ -1308,33 +1308,6 @@ jobs:
           grep -q 'BAROX VS v113' project/VERSION
           grep -q 'BAROX VS v113' project/BUILD_VERSION.txt
 
-      - name: Export temporary module implementation audit snapshot
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import zipfile
-          root = Path("project/src/main/java/com/baroxvs/client")
-          assert root.is_dir()
-          files = sorted(root.rglob("*.java"))
-          assert files, "No reconstructed client Java source files"
-          output = Path("project/build/module-audit-source.zip")
-          output.parent.mkdir(parents=True, exist_ok=True)
-          with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-              for path in files:
-                  archive.write(path, path.relative_to(root.parent.parent.parent))
-          print(f"MODULE SOURCE SNAPSHOT: {len(files)} Java files, {output.stat().st_size} bytes")
-          PY
-
-      - name: Upload temporary module audit snapshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: BAROX-VS-v113-module-audit
-          path: project/build/module-audit-source.zip
-          if-no-files-found: error
-          retention-days: 1
-
       - name: Build remapped Fabric mod
         run: gradle -p project clean build --no-daemon --stacktrace
 
