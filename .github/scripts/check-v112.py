@@ -79,9 +79,14 @@ required_sources = [
 for relative in required_sources:
     assert (src / relative).is_file(), f"Required source missing: {relative}"
 
+config_source = (src / "com/baroxvs/client/config/BaroxConfig.java").read_text(encoding="utf-8")
+assert 'System.out.println("[BAROX VS] Migrated existing settings' not in config_source
+assert 'LOGGER.info("Migrated existing settings' in config_source
+assert "System.err.println(" not in config_source
+
 warning_patterns = {
-    "TODO/FIXME": re.compile(r"\b(?:TODO|FIXME)\b"),
-    "debug output": re.compile(r"\b(?:System\.out\.print|printStackTrace\s*\()"),
+    "TODO/FIXME": re.compile(r"\\b(?:TODO|FIXME)\\b"),
+    "console output": re.compile(r"\\b(?:System\\.(?:out|err)\\.print|printStackTrace\\s*\\()"),
 }
 for label, pattern in warning_patterns.items():
     matches = [(str(path.relative_to(root)), line_no)
@@ -89,7 +94,8 @@ for label, pattern in warning_patterns.items():
                for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
                if pattern.search(line)]
     print(f"AUDIT WARNING {label}: {len(matches)} occurrence(s)")
-    for path, line_no in matches[:12]:
-        print(f"  {path}:{line_no}: {next(line.strip() for line_no2, line in enumerate((root / path).read_text(encoding=\"utf-8\").splitlines(), 1) if line_no2 == line_no)}")
+    for relative, line_no in matches[:12]:
+        source_lines = (root / relative).read_text(encoding="utf-8").splitlines()
+        print(f"  {relative}:{line_no}: {source_lines[line_no - 1].strip()}")
 
 print(f"STATIC AUDIT PASSED: {len(java_files)} Java files, {len(module_ids)} unique modules, {len(base_keys)} locale keys, {len(mixin_files)} mixin config(s).")
