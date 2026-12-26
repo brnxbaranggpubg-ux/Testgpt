@@ -31,13 +31,11 @@ if version_text.strip() != "BAROX VS v111":
     raise SystemExit("Unexpected VERSION baseline")
 if "BAROX VS v111" not in build_version_text:
     raise SystemExit("Unexpected BUILD_VERSION baseline")
-if metadata.get("id") != "baroxvs" or metadata.get("version") != "1.11.0":
-    raise SystemExit("Unexpected Fabric metadata baseline: " + repr(metadata.get("id")) + "/" + repr(metadata.get("version")))
+if metadata.get("id") != "baroxvs" or metadata.get("version") != "${version}":
+    raise SystemExit("Unexpected Fabric metadata baseline: " + repr(metadata.get("id")) + "/" + repr(metadata.get("version")) + "; Gradle must expand the version placeholder")
 
 build.write_text(build_text.replace("BAROX-VS-v111.jar", "BAROX-VS-v112.jar"), encoding="utf-8")
 gradle.write_text(gradle_text.replace("mod_version=1.11.0", "mod_version=1.12.0"), encoding="utf-8")
 version.write_text("BAROX VS v112\n", encoding="utf-8")
 build_version.write_text(build_version_text.replace("BAROX VS v111", "BAROX VS v112"), encoding="utf-8")
-metadata["version"] = "1.12.0"
-metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("Prepared BAROX VS v112 audit build.")
