@@ -48,7 +48,7 @@ for name, values in locales.items():
 
 fabric = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 assert fabric.get("id") == "baroxvs", f"Unexpected mod id: {fabric.get('id')}"
-assert fabric.get("version") == "1.12.0", f"Expected v112 metadata, got {fabric.get('version')}"
+assert fabric.get("version") == "${version}", f"Expected Gradle version placeholder, got {fabric.get('version')}"
 assert fabric.get("depends", {}).get("minecraft") == "1.21.4", "Minecraft target changed unexpectedly"
 mixin_files = fabric.get("mixins", [])
 assert mixin_files, "No mixin config declared"
